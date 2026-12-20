@@ -1,6 +1,4 @@
-"use strict";
-
-class BinaryDiagram extends HTMLElement {
+export class BinaryDiagram {
   static rows = 32;
   static active = null;
   static tooltip = null;
@@ -63,13 +61,13 @@ class BinaryDiagram extends HTMLElement {
       if (!active || event.target === active.canvas || active.navigation.contains(event.target) || tooltip.contains(event.target) || this.isAuxiliaryTarget(event.target)) return;
       active.clear();
       active.navigation.hidden = true;
-      if (active.contains(document.activeElement)) document.activeElement.blur();
+      if (active.host.contains(document.activeElement)) document.activeElement.blur();
     };
     document.addEventListener("pointerdown", dismissOutside, true);
     document.addEventListener("click", dismissOutside, true);
     document.addEventListener("focusin", (event) => {
       const active = this.active;
-      if (!active || active.contains(event.target) || this.isAuxiliaryTarget(event.target)) return;
+      if (!active || active.host.contains(event.target) || this.isAuxiliaryTarget(event.target)) return;
       active.navigation.hidden = true;
       active.clear();
     });
@@ -136,13 +134,14 @@ class BinaryDiagram extends HTMLElement {
     return menu;
   }
 
-  configure(binary, categories, target) {
+  constructor(host, binary, categories, target) {
+    this.host = host;
     this.binary = binary;
     this.categories = categories;
     this.target = target;
   }
 
-  connectedCallback() {
+  mount() {
     if (!this.binary) return;
     this.selected = -1;
     this.pinned = false;
@@ -209,7 +208,7 @@ class BinaryDiagram extends HTMLElement {
     this.surface.append(this.canvas);
     const bounds = node("p", "binary-bounds");
     bounds.append(node("span", "", "0x000000"), node("span", "", `${this.hex(this.binary.size - 1)} · ${this.binary.size.toLocaleString("en-US")}b`));
-    this.replaceChildren(heading, this.surface, bounds);
+    this.host.replaceChildren(heading, this.surface, bounds);
     BinaryDiagram.instances.add(this);
     this.refreshFilters();
     this.canvas.addEventListener("pointermove", (event) => {
@@ -224,18 +223,18 @@ class BinaryDiagram extends HTMLElement {
       this.pinned = true;
       this.select(this.hit(event), event);
     });
-    this.addEventListener("keydown", (event) => {
+    this.host.addEventListener("keydown", (event) => {
       if (this.isSelectionTarget(event.target)) this.key(event);
     }, { signal: this.events.signal });
-    this.addEventListener("focusin", (event) => {
+    this.host.addEventListener("focusin", (event) => {
       if (!this.isSelectionTarget(event.target) || this.isSelectionTarget(event.relatedTarget)) return;
       this.navigation.hidden = false;
       this.pinned = true;
       if (BinaryDiagram.active === this && this.selected >= 0) this.draw();
       else this.select(this.findVisible(-1, 1));
     }, { signal: this.events.signal });
-    this.addEventListener("focusout", (event) => {
-      if (this.contains(event.relatedTarget)) return;
+    this.host.addEventListener("focusout", (event) => {
+      if (this.host.contains(event.relatedTarget)) return;
       this.navigation.hidden = true;
       if (BinaryDiagram.isAuxiliaryTarget(event.relatedTarget)) this.draw();
       else this.clear();
@@ -246,11 +245,11 @@ class BinaryDiagram extends HTMLElement {
       this.visible = entry.isIntersecting;
       if (this.visible) this.draw();
     });
-    this.visibility.observe(this);
+    this.visibility.observe(this.host);
     this.watchDensity();
   }
 
-  disconnectedCallback() {
+  dispose() {
     BinaryDiagram.instances.delete(this);
     this.closeFilter();
     this.closeHelp();
@@ -278,7 +277,7 @@ class BinaryDiagram extends HTMLElement {
     const tooltip = BinaryDiagram.helpTooltip;
     tooltip.replaceChildren(node("p", "metric-label", "Binary legend"),
       legend.childElementCount ? legend : node("div", "", "No classifications visible."));
-    this.append(tooltip);
+    this.host.append(tooltip);
     BinaryDiagram.helpOwner = this;
     this.helpButton.setAttribute("aria-expanded", "true");
     this.helpButton.setAttribute("aria-describedby", tooltip.id);
@@ -321,7 +320,7 @@ class BinaryDiagram extends HTMLElement {
     }
     const menu = BinaryDiagram.filterMenu;
     menu.replaceChildren(node("p", "metric-label", "Visible classifications"), options);
-    this.append(menu);
+    this.host.append(menu);
     BinaryDiagram.filterOwner = this;
     this.filterButton.setAttribute("aria-expanded", "true");
     this.filterScrollX = window.scrollX;
@@ -481,9 +480,9 @@ class BinaryDiagram extends HTMLElement {
     }
     tooltip.hidden = false;
     this.canvas.setAttribute("aria-describedby", tooltip.id);
-    this.dataset.selectedStart = span.start;
-    this.dataset.selectedEnd = span.end;
-    this.dataset.selectedCategory = span.category;
+    this.host.dataset.selectedStart = span.start;
+    this.host.dataset.selectedEnd = span.end;
+    this.host.dataset.selectedCategory = span.category;
     const rect = this.canvas.getBoundingClientRect();
     const left = event ? event.clientX - rect.left + 12 : 8;
     tooltip.style.left = `${left}px`;
@@ -503,9 +502,9 @@ class BinaryDiagram extends HTMLElement {
       document.body.append(BinaryDiagram.tooltip);
     }
     this.canvas.removeAttribute("aria-describedby");
-    delete this.dataset.selectedStart;
-    delete this.dataset.selectedEnd;
-    delete this.dataset.selectedCategory;
+    delete this.host.dataset.selectedStart;
+    delete this.host.dataset.selectedEnd;
+    delete this.host.dataset.selectedCategory;
     this.updateNavigation();
     this.draw();
   }
@@ -576,5 +575,3 @@ class BinaryDiagram extends HTMLElement {
     }
   }
 }
-
-customElements.define("binary-diagram", BinaryDiagram);

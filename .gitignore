@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+*.log
+*.sqlite*
+*.db
+*.bin
+*.trace
+playwright-report/
+test-results/
+/target/
+/src-tauri/target/
+/src-tauri/gen/
+/public/status.json
+/public/api.json

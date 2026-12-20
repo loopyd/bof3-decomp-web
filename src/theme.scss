@@ -1,16 +1,11 @@
+$palette: (bg: #0c131c, panel: #121d29, line: #273340, text: #e5e9ec, muted: #9aaaba,
+  'gold': #d4b77c, completed: #58c6ae, partial: #e6b65c, unlifted: #42516a, named: #b4a2df, raw: #45435f);
+
 :root {
   color-scheme:dark;
-  --bg:#0c131c;
-  --panel:#121d29;
-  --line:#273340;
-  --text:#e5e9ec;
-  --muted:#9aaaba;
-  --gold:#d4b77c;
-  --completed:#58c6ae;
-  --partial:#e6b65c;
-  --unlifted:#42516a;
-  --named:#b4a2df;
-  --raw:#45435f;
+  @each $token, $color in $palette {
+    --#{$token}: #{$color};
+  }
   font-family:Inter,"Segoe UI",Arial,sans-serif;
   font-size:15px
 }
@@ -866,7 +861,7 @@ footer>a {
     transition:color .15s,border-color .15s
   }
 }
-binary-diagram {
+.binary-diagram {
   display: block;
   min-width: 0;
   margin-top: 22px;
