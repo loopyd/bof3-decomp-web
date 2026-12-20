@@ -3,7 +3,7 @@ import { percent, type Target, type Category } from '../model'
 import BinaryViewer from './BinaryViewer.vue'
 import ProgressBar from './ProgressBar.vue'
 
-defineProps<{ target: Target; categories: Category[] }>()
+defineProps<{ target: Target; categories: Category[]; detail?: boolean }>()
 </script>
 <template>
   <article :class="target.kind === 'exe' ? 'executable' : 'target-card'">
@@ -26,6 +26,7 @@ defineProps<{ target: Target; categories: Category[] }>()
       <div class="metric-label"><span>Symbols</span><span>{{ percent(target.symbols.named, target.symbols.total) }} named</span></div>
       <ProgressBar :counts="target.symbols" show-counts />
     </div>
+    <RouterLink v-if="!detail" class="details-link" :to="{name: 'target', query: { id: target.id }}">Target details →</RouterLink>
     <BinaryViewer :target="target" :categories="categories" />
   </article>
 </template>

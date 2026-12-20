@@ -12,6 +12,7 @@ export type Span = { start: number; end: number; category: string; detail: strin
 export type Binary = { size: number; sha256: string; source: { id: string; sha256: string; offset: number }; spans: Span[] }
 export type Target = Counts & { id: string; kind: Kind; archive: string; family: string; entry: string | null; binary: Binary }
 export type Snapshot = { revision: string; published_at: string; targets: Target[]; binary_categories: Category[]; counts: Counts }
+export const hexAddress = (value: number) => `0x${value.toString(16).toUpperCase().padStart(8, '0')}`
 export const format = new Intl.NumberFormat('en-US').format
 export const percent = (count: number, total: number) => total ? `${(100 * count / total).toFixed(1)}%` : '—'
 
