@@ -19,7 +19,7 @@ onMounted(async () => {
       <a class="project-mark" :href="repo" aria-label="Breath of Fire III decompilation repository">
         <span class="mark" aria-hidden="true">III</span><span>BOF3 <span class="muted">/ decompilation</span></span>
       </a>
-      <a class="repo-link" :href="repo">View source <span aria-hidden="true">↗</span></a>
+      <a class="repo-link" :href="repo">View source code <span aria-hidden="true">↗</span></a>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">

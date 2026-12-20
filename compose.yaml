@@ -1,0 +1,72 @@
+name: bof3-web
+x-local: &local
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ['/tmp:rw,nosuid,size=256m']
+  networks: [private]
+  stop_grace_period: 5s
+
+services:
+  backend:
+    <<: *local
+    build: ./backend
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/Cargo.toml:/app/Cargo.toml:ro
+      - ./backend/Cargo.lock:/app/Cargo.lock:ro
+      - cargo:/cache/cargo
+      - target:/cache/target
+      - type: bind
+        source: ${BOF3_DATA:-../../out/pages/site}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8787/health]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  frontend:
+    <<: *local
+    build:
+      context: .
+      target: development
+    networks: [private, loopback]
+    ports: ['127.0.0.1:5173:5173']
+    environment:
+      VITE_TRANSPORT: ${VITE_TRANSPORT:-ipc}
+      HOME: /tmp
+      npm_config_offline: 'true'
+    volumes:
+      - ./src:/app/src:ro
+      - ./index.html:/app/index.html:ro
+      - ./public/bof3-logo.webp:/app/public/bof3-logo.webp:ro
+      - ./vite.config.ts:/app/vite.config.ts:ro
+      - vite:/app/node_modules/.vite
+      - type: bind
+        source: ${BOF3_DATA:-../../out/pages/site}/status.json
+        target: /app/public/status.json
+        read_only: true
+        bind:
+          create_host_path: false
+    command: [./node_modules/.bin/vite, --host, 0.0.0.0, --configLoader, runner]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+networks:
+  loopback:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: '127.0.0.1'
+      com.docker.network.bridge.enable_ip_masquerade: 'false'
+  private:
+    internal: true
+volumes:
+  cargo:
+  target:
+  vite:
