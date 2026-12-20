@@ -12,3 +12,6 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 FROM dependencies AS build
 COPY . .
 RUN npm run build
+
+FROM scratch AS static
+COPY --from=build /app/dist/ /
