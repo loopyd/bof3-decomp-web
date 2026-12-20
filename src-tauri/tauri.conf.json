@@ -1,0 +1,14 @@
+{
+  "productName": "BOF3 Progress",
+  "version": "0.1.0",
+  "identifier": "io.github.loopyd.bof3progress",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "windows": [{ "label": "main", "title": "BOF3 Progress", "width": 1200, "height": 820 }],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'",
+      "capabilities": []
+    }
+  },
+  "bundle": { "active": false, "icon": [] }
+}

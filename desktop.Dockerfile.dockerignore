@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!src/**
+!public/bof3-logo.webp
+!src-tauri/Cargo.toml
+!src-tauri/Cargo.lock
+!src-tauri/tauri.conf.json
+!src-tauri/build.rs
+!src-tauri/src/**
+!src-tauri/icons/icon.png
+!backend/Cargo.toml
+!backend/src/**

@@ -52,6 +52,12 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ${BOF3_DATA:-../../out/pages/site}/api.json
+        target: /app/public/api.json
+        read_only: true
+        bind:
+          create_host_path: false
     command: [./node_modules/.bin/vite, --host, 0.0.0.0, --configLoader, runner]
     healthcheck:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1))"]

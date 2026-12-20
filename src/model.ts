@@ -1,3 +1,4 @@
+import { readCatalog } from './transport'
 import { validateSnapshot } from './snapshot.js'
 
 export const states = ['completed', 'partial', 'unlifted'] as const
@@ -15,20 +16,32 @@ export const format = new Intl.NumberFormat('en-US').format
 export const percent = (count: number, total: number) => total ? `${(100 * count / total).toFixed(1)}%` : '—'
 
 export async function loadSnapshot(): Promise<Snapshot> {
-  let payload: unknown
-  if (import.meta.env.DEV && import.meta.env.VITE_TRANSPORT === 'ipc') {
-    const response = await fetch('/ipc', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ version: 1, channel: 'status' }),
-    })
-    const reply = await response.json()
-    if (!response.ok || reply.version !== 1 || reply.channel !== 'status') throw new Error('Local progress data unavailable.')
-    payload = reply.data
-  } else {
-    const response = await fetch('./status.json', { cache: 'no-cache' })
-    if (!response.ok) throw new Error(`Snapshot request failed (${response.status}).`)
-    payload = await response.json()
-  }
+  const payload = await readCatalog('status')
   validateSnapshot(payload)
   return payload as Snapshot
+}
+
+export type ApiEntry = Pick<IndexedFunction, 'address' | 'status'> & {
+  target: string; name: string; size: number; reviewed: 0 | 1; instructions: number
+}
+
+export async function loadApi(snapshot: Snapshot): Promise<ApiEntry[]> {
+  const payload = await readCatalog('api', snapshot.revision) as { schema: string; revision: string; functions: ApiEntry[] }
+  if (payload.schema !== 'bof3.api/v1' || payload.revision !== snapshot.revision) throw new Error('Stale API catalog. Refresh the export.')
+  if (!Array.isArray(payload.functions) || payload.functions.length !== snapshot.counts.total) throw new Error('Incomplete API catalog.')
+  const totals = new Map(snapshot.targets.map(t => [t.id, t.total]))
+  const seen = new Set<string>()
+  for (const fn of payload.functions) {
+    const id = `${fn.target}@${fn.address}`
+    const remaining = totals.get(fn.target)
+    if (!remaining || seen.has(id) || typeof fn.name !== 'string' || !fn.name
+      || !Number.isSafeInteger(fn.address) || fn.address < 0 || fn.address > 0xffffffff
+      || !Number.isSafeInteger(fn.size) || fn.size < 0 || !Number.isSafeInteger(fn.instructions) || fn.instructions < 0
+      || ![0, 1].includes(fn.reviewed) || !['exact', 'partial', 'invalid', 'unlifted'].includes(fn.status)) {
+      throw new Error('Invalid API entry.')
+    }
+    seen.add(id)
+    totals.set(fn.target, remaining - 1)
+  }
+  return payload.functions
 }

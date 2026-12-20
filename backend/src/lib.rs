@@ -6,6 +6,7 @@ use std::path::Path;
 #[serde(rename_all = "snake_case")]
 pub enum Channel {
     Status,
+    Api,
 }
 
 #[derive(Debug, Deserialize)]
@@ -13,6 +14,7 @@ pub enum Channel {
 pub struct Query {
     pub version: u8,
     pub channel: Channel,
+    pub revision: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -26,8 +28,9 @@ pub fn query(directory: &Path, request: Query) -> Result<Reply, &'static str> {
     if request.version != 1 {
         return Err("unsupported_version");
     }
-    let (name, schema) = match request.channel {
-        Channel::Status => ("status.json", "bof3.decomp-status/v3"),
+    let (name, schema, collection) = match request.channel {
+        Channel::Status => ("status.json", "bof3.decomp-status/v3", "targets"),
+        Channel::Api => ("api.json", "bof3.api/v1", "functions"),
     };
     let path = directory.join(name);
     let metadata = path.symlink_metadata().map_err(|_| "unavailable")?;
@@ -36,8 +39,16 @@ pub fn query(directory: &Path, request: Query) -> Result<Reply, &'static str> {
     }
     let bytes = std::fs::read(path).map_err(|_| "unavailable")?;
     let data: Value = serde_json::from_slice(&bytes).map_err(|_| "invalid_input")?;
-    if data["schema"] != schema || data["targets"].as_array().is_none_or(Vec::is_empty) {
+    let revision = data["revision"].as_str().ok_or("invalid_input")?;
+    if data["schema"] != schema
+        || data[collection].as_array().is_none_or(Vec::is_empty)
+        || revision.len() != 40
+        || !revision.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         return Err("invalid_input");
+    }
+    if matches!(request.channel, Channel::Api) && request.revision.as_deref() != Some(revision) {
+        return Err("stale_input");
     }
     Ok(Reply {
         version: request.version,

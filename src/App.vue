@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, shallowRef } from 'vue'
-import { format, loadSnapshot, percent, states, type Snapshot } from './model'
+import { format, loadApi, loadSnapshot, percent, states, type Snapshot } from './model'
 import ProgressBar from './components/ProgressBar.vue'
 import TargetBrowser from './components/TargetBrowser.vue'
 
@@ -9,8 +9,20 @@ const snapshot = shallowRef<Snapshot>()
 const error = ref('')
 const date = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'})
 onMounted(async () => {
-  try { snapshot.value = await loadSnapshot() }
-  catch (cause) { error.value = cause instanceof Error ? cause.message : 'Snapshot unavailable.' }
+  try {
+    snapshot.value = await loadSnapshot()
+    if (import.meta.env.MODE === 'desktop' && import.meta.env.VITE_DESKTOP_FEATURES === 'smoke') {
+      const functions = await loadApi(snapshot.value)
+      const { invoke } = await import('@tauri-apps/api/core')
+      await invoke('verified', { targets: snapshot.value.targets.length, functions: functions.length })
+    }
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Snapshot unavailable.'
+    if (import.meta.env.MODE === 'desktop' && import.meta.env.VITE_DESKTOP_FEATURES === 'smoke') {
+      const { invoke } = await import('@tauri-apps/api/core')
+      await invoke('verified', { targets: 0, functions: 0 })
+    }
+  }
 })
 </script>
 <template>
