@@ -954,6 +954,16 @@ footer>a {
 .graph-node.unlifted { border-left-color: var(--unlifted); }
 .graph-node.stub { border-style: dashed; border-left-style: solid; background: #101820; }
 .graph-node.stub strong { color: var(--muted); }
+.graph-node.focused { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 2px 0 10px; font-size: 10px; color: var(--muted); }
+.lg-item { display: inline-flex; align-items: center; gap: 6px; }
+.lg-swatch { width: 11px; height: 11px; border-radius: 2px; background: #14202c; border-left: 3px solid var(--unlifted); }
+.lg-swatch.completed { border-left-color: var(--completed); }
+.lg-swatch.partial { border-left-color: var(--partial); }
+.lg-sep { width: 1px; height: 13px; background: var(--line); }
+.lg-edge { width: 20px; height: 0; border-top: 2px solid #b1b1b7; }
+.lg-edge.cross { border-top-color: var(--gold); }
+.lg-edge.dash { border-top-style: dashed; border-top-color: var(--muted); }
 .vue-flow__node.selected .graph-node { border-color: var(--gold); }
 .vue-flow__edge-text { fill: var(--muted); font-size: 9px; }
 .vue-flow__controls-button { background: #101923; border-bottom: 1px solid var(--line); fill: #aab6c0; }

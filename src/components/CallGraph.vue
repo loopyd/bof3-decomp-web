@@ -89,7 +89,7 @@ const graph = computed(() => {
         name: fn?.name ?? id,
         label: `${targetId}@${hexAddress(address)}`,
         status: statusClass(fn),
-        unresolved: unresolvedRows.some(row => row.caller === id),
+        focused: id === focus.value,
       },
     }
   })
@@ -128,7 +128,7 @@ const graph = computed(() => {
     })
   }
   const engine = new graphlib.Graph()
-  engine.setGraph({ rankdir: 'TB', nodesep: 36, ranksep: 64, marginx: 24, marginy: 24 })
+  engine.setGraph({ rankdir: 'LR', nodesep: 30, ranksep: 72, marginx: 24, marginy: 24 })
   engine.setDefaultEdgeLabel(() => ({}))
   for (const node of nodes) engine.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT })
   for (const edge of edges) engine.setEdge(edge.source, edge.target)
@@ -190,12 +190,21 @@ onMounted(async () => {
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="!catalog" role="status">Loading call catalog…</p>
     <template v-else>
+      <div class="graph-legend" aria-label="Graph legend">
+        <span class="lg-item"><i class="lg-swatch completed" />Completed</span>
+        <span class="lg-item"><i class="lg-swatch partial" />Partial</span>
+        <span class="lg-item"><i class="lg-swatch unlifted" />Unlifted</span>
+        <span class="lg-sep" aria-hidden="true"></span>
+        <span class="lg-item"><i class="lg-edge" />Call</span>
+        <span class="lg-item"><i class="lg-edge cross" />Cross-overlay</span>
+        <span class="lg-item"><i class="lg-edge dash" />Unresolved</span>
+      </div>
       <p class="results-count" role="status">{{ graph.note }}</p>
-      <p v-if="focus" class="results-count">Click a node to follow it. Gold edges cross overlay boundaries; dashed edges are unresolved call sites.</p>
+      <p v-if="focus" class="results-count">Click a node to follow it; the focused function is outlined in gold.</p>
       <div class="graph-canvas">
         <VueFlow :nodes="graph.nodes" :edges="graph.edges" :default-viewport="{ zoom: 0.75 }" :min-zoom="0.05" :max-zoom="2" @node-click="({ node }) => focusNode(node.id)">
           <template #node-call="{ data }">
-            <div class="graph-node" :class="data.status">
+            <div class="graph-node" :class="[data.status, { focused: data.focused }]">
               <strong>{{ data.name }}</strong>
               <code>{{ data.label }}</code>
             </div>
