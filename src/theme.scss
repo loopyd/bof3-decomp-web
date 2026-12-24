@@ -929,3 +929,38 @@ footer>a {
 .binary-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; margin: 0; padding: 0; list-style: none; font-size: 11px; color: #c5cdd4; }
 .binary-legend li { display: flex; align-items: center; gap: 5px; }
 .binary-chip { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; border: 1px solid #ffffff30; border-radius: 2px; }
+
+.call-graph { margin-top: 8px; }
+.graph-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 4px; }
+.graph-controls label { display: flex; flex-direction: column; gap: 5px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.graph-controls select, .graph-controls input[type=search] { height: 35px; background: #101923; border: 1px solid var(--line); border-radius: 5px; font-size: 11px; color: var(--text); }
+.graph-controls select { min-width: 220px; padding: 0 9px; }
+.graph-controls input[type=search] { width: 220px; padding: 0 10px; }
+.graph-controls input[type=search]::placeholder { color: var(--muted); }
+.graph-controls .graph-unresolved { flex-direction: row; align-items: center; gap: 7px; text-transform: none; letter-spacing: 0; font-size: 11px; }
+.graph-controls button { height: 35px; padding: 0 13px; background: #101923; border: 1px solid var(--line); border-radius: 5px; color: var(--text); font-size: 11px; cursor: pointer; }
+.graph-controls button:hover { border-color: #526170; }
+.graph-matches { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.graph-matches button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 8px 11px; background: #101923; border: 1px solid var(--line); border-radius: 5px; color: var(--text); font-size: 11px; text-align: left; cursor: pointer; }
+.graph-matches button:hover { border-color: #526170; }
+.graph-matches code { color: var(--muted); font-size: 10px; }
+.graph-canvas { height: 640px; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; background: #0e1620; overflow: hidden; }
+.graph-canvas .vue-flow { background: transparent; }
+.graph-node { width: 232px; padding: 9px 12px; border: 1px solid var(--line); border-left: 3px solid var(--unlifted); border-radius: 6px; background: linear-gradient(135deg, #14202c, #111b26); display: grid; gap: 3px; }
+.graph-node strong { font-size: 11px; color: var(--text); overflow-wrap: anywhere; }
+.graph-node code { font-size: 9px; color: var(--muted); }
+.graph-node.completed { border-left-color: var(--completed); }
+.graph-node.partial { border-left-color: var(--partial); }
+.graph-node.unlifted { border-left-color: var(--unlifted); }
+.graph-node.stub { border-style: dashed; border-left-style: solid; background: #101820; }
+.graph-node.stub strong { color: var(--muted); }
+.vue-flow__node.selected .graph-node { border-color: var(--gold); }
+.vue-flow__edge-text { fill: var(--muted); font-size: 9px; }
+.vue-flow__controls-button { background: #101923; border-bottom: 1px solid var(--line); fill: #aab6c0; }
+.vue-flow__controls-button:hover { background: #1a2634; }
+.vue-flow__handle { background: var(--muted); border: none; }
+@media(max-width:680px) {
+  .graph-canvas { height: 480px; }
+  .graph-controls { flex-direction: column; align-items: stretch; }
+  .graph-controls select, .graph-controls input[type=search] { width: 100%; }
+}

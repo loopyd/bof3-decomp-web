@@ -7,6 +7,7 @@ use std::path::Path;
 pub enum Channel {
     Status,
     Api,
+    Calls,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,6 +32,7 @@ pub fn query(directory: &Path, request: Query) -> Result<Reply, &'static str> {
     let (name, schema, collection) = match request.channel {
         Channel::Status => ("status.json", "bof3.decomp-status/v3", "targets"),
         Channel::Api => ("api.json", "bof3.api/v1", "functions"),
+        Channel::Calls => ("calls.json", "bof3.calls/v1", "edges"),
     };
     let path = directory.join(name);
     let metadata = path.symlink_metadata().map_err(|_| "unavailable")?;
@@ -47,7 +49,7 @@ pub fn query(directory: &Path, request: Query) -> Result<Reply, &'static str> {
     {
         return Err("invalid_input");
     }
-    if matches!(request.channel, Channel::Api) && request.revision.as_deref() != Some(revision) {
+    if matches!(request.channel, Channel::Api | Channel::Calls) && request.revision.as_deref() != Some(revision) {
         return Err("stale_input");
     }
     Ok(Reply {

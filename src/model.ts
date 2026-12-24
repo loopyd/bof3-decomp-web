@@ -46,3 +46,27 @@ export async function loadApi(snapshot: Snapshot): Promise<ApiEntry[]> {
   }
   return payload.functions
 }
+
+export type CallEdge = { caller: string; callee: string; callsite: number }
+export type UnresolvedCall = { caller: string; address: number }
+export type CallCatalog = { edges: CallEdge[]; unresolved: UnresolvedCall[] }
+
+export async function loadCalls(snapshot: Snapshot): Promise<CallCatalog> {
+  const payload = await readCatalog('calls', snapshot.revision) as {
+    schema?: string; revision?: string; edges?: CallEdge[]; unresolved?: UnresolvedCall[]
+  }
+  if (payload.schema !== 'bof3.calls/v1' || payload.revision !== snapshot.revision) throw new Error('Stale call catalog. Refresh the export.')
+  if (!Array.isArray(payload.edges) || !Array.isArray(payload.unresolved)) throw new Error('Invalid call catalog.')
+  return { edges: payload.edges, unresolved: payload.unresolved }
+}
+
+let callCache: { revision: string; catalog: CallCatalog; entries: Map<string, ApiEntry> } | undefined
+export async function loadCallGraph(snapshot: Snapshot): Promise<{ catalog: CallCatalog; entries: Map<string, ApiEntry> }> {
+  if (callCache?.revision === snapshot.revision) return { catalog: callCache.catalog, entries: callCache.entries }
+  const [catalog, api] = await Promise.all([loadCalls(snapshot), loadApi(snapshot)])
+  const entries = new Map(api.map(fn => [`${fn.target}@${fn.address.toString(16).padStart(8, '0')}`, fn]))
+  callCache = { revision: snapshot.revision, catalog, entries }
+  return { catalog, entries }
+}
+
+export const functionTarget = (id: string) => id.slice(0, id.indexOf('@'))

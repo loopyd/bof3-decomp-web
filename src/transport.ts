@@ -1,4 +1,4 @@
-type Channel = 'status' | 'api'
+type Channel = 'status' | 'api' | 'calls'
 type Query = { version: 1; channel: Channel; revision?: string }
 type Reply = { version: 1; channel: Channel; data: unknown }
 
