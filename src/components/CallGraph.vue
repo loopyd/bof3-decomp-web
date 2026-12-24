@@ -100,6 +100,7 @@ const graph = computed(() => {
     edges.push({
       id: `${source}->${callee}`,
       source, target: callee,
+      type: 'straight',
       label: count > 1 ? `×${count}` : undefined,
       markerEnd: MarkerType.ArrowClosed,
       style: cross ? { stroke: 'var(--gold)' } : {},
@@ -123,6 +124,7 @@ const graph = computed(() => {
     edges.push({
       id: `${row.caller}->${stub}`,
       source: row.caller, target: stub,
+      type: 'straight',
       markerEnd: MarkerType.ArrowClosed,
       style: { stroke: 'var(--muted)', strokeDasharray: '4 4' },
     })
