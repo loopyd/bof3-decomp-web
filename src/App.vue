@@ -67,7 +67,7 @@ onMounted(async () => {
         <h2>What these numbers mean</h2>
         <p>Progress counts target-qualified functions in the reverse index, not bytes or whole-game coverage. Completed means indexed <code>exact</code> status. Partial means an indexed lift with work remaining. Unlifted includes invalid lift metadata, which receives no progress credit. These declarations do not establish a fresh native build or runtime acceptance. Cards omit function or symbol metrics when their count is zero.</p>
         <p>Symbols count indexed function and data map entries inside each target's payload address range. Each address counts once; aliases and external map bindings are excluded. Raw address labels match the naming tool's <code>func_</code> and <code>D_</code> patterns. Named counts all remaining spellings; it does not prove semantic correctness or complete symbol discovery.</p>
-        <p v-if="snapshot" id="invalid-note">{{ format(snapshot.counts.invalid) }} functions have invalid lift metadata and are included in unlifted. Targets without indexed functions remain visible with no completion percentage.</p>
+        <p v-if="snapshot" id="invalid-note">{{ format(snapshot.counts.invalid) }} functions have invalid lift metadata and are included in unlifted. The target browser on the Targets page lists every target with its completion percentage.</p>
       </div></aside>
     </main>
     <footer><div><span class="footer-name">Breath of Fire III</span><span>Community decompilation project</span></div><p>Breath of Fire III and its logo © Capcom.<br>This community project is not affiliated with Capcom.</p><a id="snapshot-link" href="status.json">Snapshot data <span aria-hidden="true">↗</span></a></footer>

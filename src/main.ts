@@ -7,11 +7,12 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import TargetBrowser from './components/TargetBrowser.vue'
 import TargetDetails from './components/TargetDetails.vue'
 import ApiReference from './views/ApiReference.vue'
+import OverviewPanel from './views/OverviewPanel.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', name: 'overview', component: TargetBrowser },
+    { path: '/', name: 'overview', component: OverviewPanel },
     { path: '/targets', name: 'targets', component: TargetBrowser },
     { path: '/target', name: 'target', component: TargetDetails },
     { path: '/api', name: 'api', component: ApiReference },
