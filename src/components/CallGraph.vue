@@ -3,9 +3,6 @@ import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { Handle, MarkerType, Position, useVueFlow, VueFlow, type Edge, type Node } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
-import '@vue-flow/core/dist/style.css'
-import '@vue-flow/core/dist/theme-default.css'
-import '@vue-flow/controls/dist/style.css'
 import { graphlib, layout } from 'dagre'
 import {
   format, functionTarget, hexAddress, loadCallGraph,
