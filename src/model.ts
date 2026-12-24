@@ -48,7 +48,7 @@ export async function loadApi(snapshot: Snapshot): Promise<ApiEntry[]> {
 }
 
 export type CallEdge = { caller: string; callee: string; callsite: number }
-export type UnresolvedCall = { caller: string; address: number }
+export type UnresolvedCall = { caller: string; address: number; external?: string }
 export type CallCatalog = { edges: CallEdge[]; unresolved: UnresolvedCall[] }
 
 export async function loadCalls(snapshot: Snapshot): Promise<CallCatalog> {

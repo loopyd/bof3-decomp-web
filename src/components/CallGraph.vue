@@ -62,8 +62,12 @@ const graph = computed(() => {
   const ids = new Set<string>()
   if (focus.value) ids.add(focus.value)
   for (const edge of scoped) { ids.add(edge.caller); ids.add(edge.callee) }
-  const unresolvedRows = showUnresolved.value
-    ? unresolved.filter(row => ids.has(row.caller))
+  const externalRows: { caller: string; external: string }[] = []
+  for (const row of unresolved) {
+    if (row.external && ids.has(row.caller)) externalRows.push({ caller: row.caller, external: row.external })
+  }
+  const stubRows = showUnresolved.value
+    ? unresolved.filter(row => !row.external && ids.has(row.caller))
     : []
   const merged = new Map<string, { source: string; target: string; count: number }>()
   for (const edge of scoped) {
@@ -93,6 +97,25 @@ const graph = computed(() => {
       },
     }
   })
+  const externalTotals = new Map<string, number>()
+  const externalByCaller = new Map<string, number>()
+  for (const row of externalRows) {
+    externalTotals.set(row.external, (externalTotals.get(row.external) ?? 0) + 1)
+    const key = `${row.caller}\u0000${row.external}`
+    externalByCaller.set(key, (externalByCaller.get(key) ?? 0) + 1)
+  }
+  for (const [externalTarget, total] of externalTotals) {
+    nodes.push({
+      id: `external:${externalTarget}`,
+      type: 'call',
+      position: { x: 0, y: 0 },
+      data: {
+        name: externalTarget,
+        label: `${format(total)} calls`,
+        status: 'external',
+      },
+    })
+  }
   const stubIds = new Map<string, string>()
   const edges: Edge[] = []
   for (const { source, target: callee, count } of merged.values()) {
@@ -106,7 +129,21 @@ const graph = computed(() => {
       style: cross ? { stroke: 'var(--gold)' } : {},
     })
   }
-  for (const row of unresolvedRows) {
+  for (const [key, count] of externalByCaller) {
+    const sep = key.indexOf('\u0000')
+    const caller = key.slice(0, sep)
+    const externalTarget = key.slice(sep + 1)
+    edges.push({
+      id: `${caller}->external:${externalTarget}`,
+      source: caller,
+      target: `external:${externalTarget}`,
+      type: 'step',
+      label: count > 1 ? `×${count}` : undefined,
+      markerEnd: MarkerType.ArrowClosed,
+      style: { stroke: 'var(--external)' },
+    })
+  }
+  for (const row of stubRows) {
     const stub = `unresolved\u0000${row.caller}\u0000${row.address}`
     if (!stubIds.has(stub)) {
       stubIds.set(stub, stub)
@@ -141,12 +178,18 @@ const graph = computed(() => {
   }
   const text = focus.value
     ? `Execution graph of ${focus.value}: ${format(nodes.length)} nodes, ${format(edges.length)} edges.`
-    : `${format(nodes.length)} functions and ${format(edges.length)} call relationships for ${target.value}.`
+    : `${format(nodes.length)} nodes and ${format(edges.length)} call relationships for ${target.value}.`
   return { nodes, edges, note: text }
 })
 
 function focusNode(id: string) {
-  if (!id.startsWith('unresolved\u0000')) focus.value = id
+  if (id.startsWith('external:')) {
+    target.value = id.slice('external:'.length)
+    focus.value = ''
+    search.value = ''
+  } else if (!id.startsWith('unresolved\u0000')) {
+    focus.value = id
+  }
 }
 
 watch(graph, async value => {
@@ -196,6 +239,7 @@ onMounted(async () => {
         <span class="lg-item"><i class="lg-swatch completed" />Completed</span>
         <span class="lg-item"><i class="lg-swatch partial" />Partial</span>
         <span class="lg-item"><i class="lg-swatch unlifted" />Unlifted</span>
+        <span class="lg-item"><i class="lg-swatch external" />External target</span>
         <span class="lg-sep" aria-hidden="true"></span>
         <span class="lg-item"><i class="lg-edge" />Call</span>
         <span class="lg-item"><i class="lg-edge cross" />Cross-overlay</span>
