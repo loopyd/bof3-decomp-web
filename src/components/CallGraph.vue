@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
-import { MarkerType, useVueFlow, VueFlow, type Edge, type Node } from '@vue-flow/core'
+import { Handle, MarkerType, Position, useVueFlow, VueFlow, type Edge, type Node } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import '@vue-flow/core/dist/style.css'
@@ -100,7 +100,7 @@ const graph = computed(() => {
     edges.push({
       id: `${source}->${callee}`,
       source, target: callee,
-      type: 'straight',
+      type: 'step',
       label: count > 1 ? `×${count}` : undefined,
       markerEnd: MarkerType.ArrowClosed,
       style: cross ? { stroke: 'var(--gold)' } : {},
@@ -124,7 +124,7 @@ const graph = computed(() => {
     edges.push({
       id: `${row.caller}->${stub}`,
       source: row.caller, target: stub,
-      type: 'straight',
+      type: 'step',
       markerEnd: MarkerType.ArrowClosed,
       style: { stroke: 'var(--muted)', strokeDasharray: '4 4' },
     })
@@ -207,8 +207,10 @@ onMounted(async () => {
         <VueFlow :nodes="graph.nodes" :edges="graph.edges" :default-viewport="{ zoom: 0.75 }" :min-zoom="0.05" :max-zoom="2" @node-click="({ node }) => focusNode(node.id)">
           <template #node-call="{ data }">
             <div class="graph-node" :class="[data.status, { focused: data.focused }]">
+              <Handle type="target" :position="Position.Left" :connectable="false" />
               <strong>{{ data.name }}</strong>
               <code>{{ data.label }}</code>
+              <Handle type="source" :position="Position.Right" :connectable="false" />
             </div>
           </template>
           <Background />

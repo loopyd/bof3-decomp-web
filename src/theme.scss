@@ -968,7 +968,7 @@ footer>a {
 .vue-flow__edge-text { fill: var(--muted); font-size: 9px; }
 .vue-flow__controls-button { background: #101923; border-bottom: 1px solid var(--line); fill: #aab6c0; }
 .vue-flow__controls-button:hover { background: #1a2634; }
-.vue-flow__handle { background: var(--muted); border: none; }
+.graph-node .vue-flow__handle { background: var(--muted); border: none; width: 6px; height: 6px; min-width: 6px; min-height: 6px; border-radius: 50%; opacity: 0.45; }
 @media(max-width:680px) {
   .graph-canvas { height: 480px; }
   .graph-controls { flex-direction: column; align-items: stretch; }
