@@ -17,7 +17,7 @@ const { fitView } = useVueFlow()
 
 const NODE_WIDTH = 232
 const NODE_HEIGHT = 62
-const NODE_LIMIT = 320
+const NODE_LIMIT = 500
 
 const catalog = shallowRef<CallCatalog>()
 const entries = shallowRef<Map<string, ApiEntry>>()
